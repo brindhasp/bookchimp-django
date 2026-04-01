@@ -1,0 +1,79 @@
+{% extends 'store/base.html' %}
+{% block title %}Order Confirmed — BookChimp{% endblock %}
+{% block newsletter %}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center py-5">
+        <div style="font-size:5rem;animation:bounce 1s ease;">🎉</div>
+        <h1 style="font-family:var(--font-display);font-weight:900;color:var(--primary);font-size:2.5rem;margin-top:1rem;">
+            Order Confirmed!
+        </h1>
+        <p style="font-size:1.1rem;color:#666;max-width:450px;margin:0.75rem auto 0;">
+            Thank you, <strong>{{ order.full_name }}</strong>! Your order has been placed successfully.
+        </p>
+
+        <div class="d-inline-block mt-4 p-4" style="background:var(--light-bg);border-radius:16px;min-width:300px;">
+            <div style="font-size:0.85rem;color:#888;text-transform:uppercase;letter-spacing:1px;font-weight:600;">Order Number</div>
+            <div style="font-size:2rem;font-weight:900;color:var(--accent);">#{{ order.pk|stringformat:"04d" }}</div>
+            <div style="font-size:0.88rem;color:#666;margin-top:0.5rem;">
+                Confirmation sent to <strong>{{ order.email }}</strong>
+            </div>
+        </div>
+
+        <div class="row g-4 justify-content-center mt-3" style="max-width:600px;margin:0 auto;">
+            <div class="col-4">
+                <div style="padding:1.25rem;background:#fff;border-radius:12px;box-shadow:var(--card-shadow);">
+                    <div style="font-size:1.8rem;">📦</div>
+                    <div style="font-size:0.78rem;font-weight:600;margin-top:0.5rem;">Order Placed</div>
+                    <div style="font-size:0.72rem;color:#10b981;font-weight:700;">✓ Done</div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div style="padding:1.25rem;background:#fff;border-radius:12px;box-shadow:var(--card-shadow);">
+                    <div style="font-size:1.8rem;">🚚</div>
+                    <div style="font-size:0.78rem;font-weight:600;margin-top:0.5rem;">Delivery</div>
+                    <div style="font-size:0.72rem;color:#f59e0b;font-weight:700;">2-3 Days</div>
+                </div>
+            </div>
+            <div class="col-4">
+                <div style="padding:1.25rem;background:#fff;border-radius:12px;box-shadow:var(--card-shadow);">
+                    <div style="font-size:1.8rem;">💳</div>
+                    <div style="font-size:0.78rem;font-weight:600;margin-top:0.5rem;">Payment</div>
+                    <div style="font-size:0.72rem;color:#666;font-weight:700;">{{ order.payment_method }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mx-auto mt-4" style="border-radius:16px;max-width:500px;">
+            <div class="card-body p-4 text-start">
+                <h6 style="font-weight:700;margin-bottom:1rem;">Delivery Details</h6>
+                <p style="font-size:0.9rem;margin-bottom:0.3rem;"><i class="bi bi-person me-2 text-muted"></i>{{ order.full_name }}</p>
+                <p style="font-size:0.9rem;margin-bottom:0.3rem;"><i class="bi bi-telephone me-2 text-muted"></i>{{ order.phone }}</p>
+                <p style="font-size:0.9rem;margin-bottom:0.3rem;"><i class="bi bi-geo-alt me-2 text-muted"></i>{{ order.address }}, {{ order.city }} — {{ order.pincode }}</p>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <span style="font-weight:600;">Total Paid</span>
+                    <span style="font-weight:800;color:var(--accent);font-size:1.2rem;">₹{{ order.total_amount }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap">
+            <a href="{% url 'home' %}" class="btn" style="background:var(--primary);color:#fff;border-radius:50px;padding:0.8rem 2rem;font-weight:600;">
+                <i class="bi bi-house me-2"></i>Back to Home
+            </a>
+            <a href="{% url 'book_list' %}" class="btn btn-outline-dark" style="border-radius:50px;padding:0.8rem 2rem;font-weight:600;">
+                <i class="bi bi-grid me-2"></i>Continue Shopping
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+</style>
+{% endblock %}

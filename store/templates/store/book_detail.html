@@ -1,0 +1,192 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ book.title }} — BookChimp{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'book_list' %}" class="text-decoration-none">Books</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'category_detail' book.category.slug %}" class="text-decoration-none">{{ book.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ book.title|truncatechars:30 }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <!-- Book Cover -->
+        <div class="col-lg-4 col-md-5">
+            <div class="sticky-top" style="top:90px;">
+                <div style="border-radius:16px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.15);max-width:320px;margin:0 auto;">
+                    {% if book.cover_image %}
+                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" style="width:100%;display:block;">
+                    {% else %}
+                    <div style="height:400px;background:linear-gradient(135deg,#f0ede8,#e8e3db);display:flex;align-items:center;justify-content:center;font-size:6rem;">📖</div>
+                    {% endif %}
+                </div>
+
+                <!-- Badges -->
+                <div class="d-flex gap-2 justify-content-center mt-3 flex-wrap">
+                    {% if book.is_best_seller %}<span class="badge" style="background:var(--gold);font-size:0.8rem;">🏆 Best Seller</span>{% endif %}
+                    {% if book.is_new_arrival %}<span class="badge badge-new" style="font-size:0.8rem;">✨ New Arrival</span>{% endif %}
+                    {% if book.is_audiobook %}<span class="badge badge-audio" style="font-size:0.8rem;">🎧 Audiobook</span>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Details -->
+        <div class="col-lg-8 col-md-7">
+            <p style="color:var(--accent);font-size:0.85rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;">
+                {{ book.category.icon }} {{ book.category.name }}
+            </p>
+            <h1 style="font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;color:var(--primary);line-height:1.2;">
+                {{ book.title }}
+            </h1>
+            <p style="font-size:1.1rem;color:#555;margin-bottom:0.5rem;">by <strong>{{ book.author }}</strong></p>
+
+            <!-- Rating -->
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <div class="star-rating" style="font-size:1rem;">
+                    {% for i in book.stars_range %}
+                        {% if i <= book.rating %}<i class="bi bi-star-fill"></i>{% else %}<i class="bi bi-star"></i>{% endif %}
+                    {% endfor %}
+                </div>
+                <span style="font-weight:700;">{{ book.rating }}/5</span>
+                <span class="text-muted">|</span>
+                {% if book.stock > 0 %}
+                <span style="color:#10b981;font-weight:600;"><i class="bi bi-check-circle-fill me-1"></i>In Stock ({{ book.stock }} left)</span>
+                {% else %}
+                <span style="color:#ef4444;font-weight:600;"><i class="bi bi-x-circle-fill me-1"></i>Out of Stock</span>
+                {% endif %}
+            </div>
+
+            <!-- Price -->
+            <div class="p-4 mb-4" style="background:var(--light-bg);border-radius:12px;">
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <span style="font-size:2.2rem;font-weight:800;color:var(--accent);">₹{{ book.price }}</span>
+                    {% if book.is_best_seller %}
+                    <span style="text-decoration:line-through;color:#999;font-size:1.2rem;">₹{{ book.price|add:100 }}</span>
+                    <span class="badge" style="background:#10b981;font-size:0.85rem;">Save ₹100</span>
+                    {% endif %}
+                </div>
+                <p style="font-size:0.8rem;color:#888;margin-top:0.5rem;margin-bottom:0;">
+                    <i class="bi bi-truck me-1"></i>Free delivery on orders above ₹499 | Standard delivery ₹49
+                </p>
+            </div>
+
+            <!-- Add to Cart -->
+            {% if book.stock > 0 %}
+            <form method="POST" action="{% url 'add_to_cart' book.pk %}" class="mb-4">
+                {% csrf_token %}
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-lg" style="background:var(--primary);color:#fff;border-radius:50px;padding:0.8rem 2.5rem;font-weight:600;flex:1;">
+                        <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                    </button>
+                    <a href="{% url 'cart' %}" class="btn btn-lg btn-outline-danger" style="border-radius:50px;padding:0.8rem 1.5rem;">
+                        <i class="bi bi-bag-check"></i> Buy Now
+                    </a>
+                </div>
+            </form>
+            {% else %}
+            <button class="btn btn-lg btn-secondary rounded-pill w-100 mb-4" disabled>Out of Stock</button>
+            {% endif %}
+
+            <!-- Book Info -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div style="text-align:center;padding:0.75rem;background:#f8f6f2;border-radius:10px;">
+                        <div style="font-size:1.3rem;">📄</div>
+                        <div style="font-size:0.75rem;color:#888;">Pages</div>
+                        <div style="font-weight:700;font-size:0.9rem;">{{ book.pages|default:"N/A" }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div style="text-align:center;padding:0.75rem;background:#f8f6f2;border-radius:10px;">
+                        <div style="font-size:1.3rem;">🌐</div>
+                        <div style="font-size:0.75rem;color:#888;">Language</div>
+                        <div style="font-weight:700;font-size:0.9rem;">{{ book.language }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div style="text-align:center;padding:0.75rem;background:#f8f6f2;border-radius:10px;">
+                        <div style="font-size:1.3rem;">📅</div>
+                        <div style="font-size:0.75rem;color:#888;">Published</div>
+                        <div style="font-weight:700;font-size:0.9rem;">{{ book.published_date|date:"Y" }}</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div style="text-align:center;padding:0.75rem;background:#f8f6f2;border-radius:10px;">
+                        <div style="font-size:1.3rem;">🔢</div>
+                        <div style="font-size:0.75rem;color:#888;">ISBN</div>
+                        <div style="font-weight:700;font-size:0.9rem;">{{ book.isbn|default:"N/A" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="mb-4">
+                <h5 style="font-family:var(--font-display);font-weight:700;margin-bottom:0.75rem;">About this Book</h5>
+                <p style="line-height:1.8;color:#444;">{{ book.description }}</p>
+            </div>
+
+            <!-- AI Summary -->
+            <div class="p-4 mb-4" style="background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:16px;color:#fff;">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <span style="font-size:1.5rem;">🤖</span>
+                    <h5 style="font-family:var(--font-display);font-weight:700;margin:0;color:#fff;">AI Book Summary</h5>
+                    <span class="badge" style="background:var(--accent);font-size:0.7rem;">Powered by Gemini</span>
+                </div>
+                <div id="ai-summary-text" style="color:rgba(255,255,255,0.8);line-height:1.7;font-style:italic;">
+                    Click the button below to generate an AI-powered summary of this book.
+                </div>
+                <button id="get-summary-btn" onclick="fetchAISummary({{ book.pk }})"
+                    class="btn btn-sm mt-3"
+                    style="background:var(--accent);color:#fff;border-radius:50px;padding:0.5rem 1.5rem;font-weight:600;">
+                    <i class="bi bi-stars me-1"></i> Generate AI Summary
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Books -->
+    {% if related_books %}
+    <div class="mt-5">
+        <h4 style="font-family:var(--font-display);font-weight:700;margin-bottom:1.5rem;">
+            More in <span style="color:var(--accent);">{{ book.category.name }}</span>
+        </h4>
+        <div class="row g-4">
+            {% for rel in related_books %}
+            <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                {% include 'store/partials/book_card.html' with book=rel %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function fetchAISummary(bookId) {
+    const btn = document.getElementById('get-summary-btn');
+    const summaryText = document.getElementById('ai-summary-text');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating...';
+    summaryText.innerHTML = '<em>🤖 AI is reading the book for you...</em>';
+
+    fetch(`/books/${bookId}/ai-summary/`)
+        .then(res => res.json())
+        .then(data => {
+            summaryText.innerHTML = data.summary;
+            btn.innerHTML = '<i class="bi bi-check-circle me-1"></i> Summary Generated';
+            btn.style.background = '#10b981';
+        })
+        .catch(() => {
+            summaryText.innerHTML = 'Failed to generate summary. Please try again.';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-stars me-1"></i> Try Again';
+        });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends 'store/base.html' %}
+{% block title %}Shopping Cart — BookChimp{% endblock %}
+{% block newsletter %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>🛒 Shopping Cart</h1>
+        <p style="opacity:0.8;margin:0;">{{ cart_items.count }} item(s) in your cart</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    {% if cart_items %}
+    <div class="row g-4">
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+            {% for item in cart_items %}
+            <div class="card border-0 shadow-sm mb-3" style="border-radius:12px;">
+                <div class="card-body p-4">
+                    <div class="row align-items-center g-3">
+                        <!-- Cover -->
+                        <div class="col-auto">
+                            <div style="width:70px;height:95px;border-radius:8px;overflow:hidden;background:#f0ede8;">
+                                {% if item.book.cover_image %}
+                                <img src="{{ item.book.cover_image.url }}" style="width:100%;height:100%;object-fit:cover;" alt="{{ item.book.title }}">
+                                {% else %}
+                                <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;">📖</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Info -->
+                        <div class="col">
+                            <h6 style="font-family:var(--font-display);font-weight:700;margin-bottom:0.2rem;">
+                                <a href="{% url 'book_detail' item.book.pk %}" class="text-decoration-none" style="color:var(--primary);">{{ item.book.title }}</a>
+                            </h6>
+                            <p style="font-size:0.85rem;color:#666;margin-bottom:0.5rem;">by {{ item.book.author }}</p>
+                            <span class="badge" style="background:var(--light-bg);color:var(--primary);font-size:0.75rem;">{{ item.book.category.name }}</span>
+                        </div>
+
+                        <!-- Quantity Controls -->
+                        <div class="col-auto">
+                            <div class="d-flex align-items-center gap-2">
+                                <form method="POST" action="{% url 'update_cart' item.book.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="decrease">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" style="width:32px;height:32px;padding:0;border-radius:50%;">−</button>
+                                </form>
+                                <span style="font-weight:700;font-size:1.1rem;min-width:30px;text-align:center;">{{ item.quantity }}</span>
+                                <form method="POST" action="{% url 'update_cart' item.book.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="increase">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" style="width:32px;height:32px;padding:0;border-radius:50%;">+</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="col-auto text-end">
+                            <div style="font-size:1.2rem;font-weight:800;color:var(--accent);">₹{{ item.subtotal }}</div>
+                            <small style="color:#999;">₹{{ item.book.price }} each</small>
+                        </div>
+
+                        <!-- Remove -->
+                        <div class="col-auto">
+                            <form method="POST" action="{% url 'update_cart' item.book.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="remove">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" style="border-radius:50%;width:34px;height:34px;padding:0;" title="Remove">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <a href="{% url 'book_list' %}" class="btn btn-outline-dark rounded-pill">
+                <i class="bi bi-arrow-left me-2"></i>Continue Shopping
+            </a>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm" style="border-radius:16px;position:sticky;top:90px;">
+                <div class="card-body p-4">
+                    <h5 style="font-family:var(--font-display);font-weight:700;margin-bottom:1.5rem;">Order Summary</h5>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color:#666;">Subtotal ({{ cart_items.count }} items)</span>
+                        <span style="font-weight:600;">₹{{ total }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span style="color:#666;">Delivery Charges</span>
+                        <span style="font-weight:600;">
+                            {% if delivery == 0 %}
+                            <span style="color:#10b981;">FREE</span>
+                            {% else %}
+                            ₹{{ delivery }}
+                            {% endif %}
+                        </span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span style="font-weight:700;font-size:1.1rem;">Total</span>
+                        <span style="font-weight:800;font-size:1.3rem;color:var(--accent);">₹{{ grand_total }}</span>
+                    </div>
+
+                    <a href="{% url 'checkout' %}" class="btn w-100" style="background:var(--accent);color:#fff;border-radius:50px;padding:0.8rem;font-weight:700;font-size:1rem;">
+                        <i class="bi bi-bag-check me-2"></i>Proceed to Checkout
+                    </a>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted"><i class="bi bi-shield-lock me-1"></i>100% Secure Checkout</small>
+                    </div>
+
+                    <hr class="my-3">
+                    <div style="font-size:0.8rem;color:#888;">
+                        <div class="mb-1"><i class="bi bi-truck me-2"></i>Delivery within 2-3 business days</div>
+                        <div><i class="bi bi-arrow-counterclockwise me-2"></i>Easy 7-day returns</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="text-center py-5">
+        <div style="font-size:6rem;margin-bottom:1rem;">🛒</div>
+        <h3 style="font-family:var(--font-display);font-weight:700;">Your cart is empty</h3>
+        <p class="text-muted mb-4">Looks like you haven't added any books yet. Start exploring!</p>
+        <a href="{% url 'book_list' %}" class="btn btn-lg" style="background:var(--primary);color:#fff;border-radius:50px;padding:0.8rem 2.5rem;font-weight:600;">
+            <i class="bi bi-grid me-2"></i>Browse Books
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
